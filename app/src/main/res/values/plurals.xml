@@ -1,0 +1,6 @@
+<resources>
+    <plurals name="market_floors_away">
+        <item quantity="one">%1$d floor away</item>
+        <item quantity="other">%1$d floors away</item>
+    </plurals>
+</resources>

@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blockmate — interactive prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#16233B; --navy2:#1F3050; --paper:#F6F5F0; --ink:#1E2530; --mist:#E4E6EA;
+  --slate:#6B7482; --lamp:#F4C34A; --teal:#2A8C7C; --rust:#C3553A; --white:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--navy);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+
+.stage{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 16px 40px}
+.controls{color:#C9D1DE;width:100%;max-width:560px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-size:13px}
+.controls h1{font-size:15px;font-weight:800;color:#fff;margin:0 auto 0 0;letter-spacing:.2px}
+.controls h1 small{font-weight:500;color:#8E9AAE;margin-left:8px}
+.seg{display:inline-flex;border:1px solid #3A4B6A;border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:#C9D1DE;border:0;padding:6px 10px;border-right:1px solid #3A4B6A}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--lamp);color:var(--navy);font-weight:700}
+.controls .reset{background:transparent;border:1px solid #3A4B6A;color:#C9D1DE;border-radius:8px;padding:6px 10px}
+
+.phone{width:375px;height:780px;background:var(--paper);border-radius:34px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 8px #0E1628;overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media (max-width:420px){.phone{width:100%;height:calc(100vh - 100px);border-radius:0;box-shadow:none}}
+.screen{display:none;flex:1;overflow:auto;padding:22px 18px 18px}
+.screen.active{display:block}
+.screen.dark{background:var(--navy);color:#fff}
+.topbar{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.topbar h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.2px}
+.topbar .sub{color:var(--slate);font-size:13px}
+.linkbtn{background:none;border:0;color:var(--teal);font-weight:700;padding:0}
+
+nav{display:flex;border-top:1px solid var(--mist);background:var(--white)}
+nav button{flex:1;background:none;border:0;padding:11px 0 12px;color:var(--slate);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--teal)}
+
+.card{background:var(--white);border:1px solid var(--mist);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:15px;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.muted{color:var(--slate);font-size:13px}
+.money{font-variant-numeric:tabular-nums;font-weight:700}
+.owed{color:var(--teal)} .owes{color:var(--rust)}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.btn.quiet{background:var(--mist);color:var(--ink)}
+.btn.warn{background:var(--lamp);color:var(--navy)}
+.btn[disabled]{opacity:.45;cursor:default}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--mist);color:var(--slate);vertical-align:middle}
+.tag.lamp{background:#FBEBB9;color:#6A4C00}
+.tag.rust{background:#F5DAD3;color:#7A2E1D}
+.tag.teal{background:#D5EDE8;color:#1D5C52}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:13px;list-style:none}
+summary::before{content:"+ ";}
+details[open] summary::before{content:"– ";}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
+td,th{padding:4px 0;text-align:left;border-bottom:1px solid var(--mist)}
+th{color:var(--slate);font-weight:700}
+td.r,th.r{text-align:right}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain li{padding:7px 0;border-bottom:1px solid var(--mist)}
+ul.plain li:last-child{border-bottom:0}
+.transfer{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--mist)}
+.transfer .arrow{color:var(--slate)}
+.count{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1}
+.count small{font-size:13px;font-weight:700;color:var(--slate);letter-spacing:0;margin-left:6px}
+.stack{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* building screen */
+#building{padding:0;display:none;flex-direction:column}
+#building.active{display:flex}
+.bhead{padding:24px 22px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.bhead h2{margin:0;font-size:22px;font-weight:800;color:#fff}
+.bhead p{margin:4px 0 0;color:#9FB0C9;font-size:13px}
+.iso-wrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.iso-wrap svg{width:100%;max-height:100%;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+@media (prefers-reduced-motion:reduce){.iso-wrap svg{transition:none}}
+.win{cursor:pointer}
+.win:hover{stroke:#fff;stroke-width:.6}
+.bfoot{padding:0 22px 22px;color:#9FB0C9;font-size:13px}
+.bfoot b{color:var(--lamp)}
+.glow{animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.85}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none}}
+
+.toast{position:absolute;left:18px;right:18px;bottom:72px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.toast.err{background:var(--rust)}
+
+.listing{border-bottom:1px solid var(--mist);padding:12px 0}
+.listing:last-child{border-bottom:0}
+.listing .t{font-weight:800;font-size:15px}
+.listing .fields{color:var(--slate);font-size:13px;margin:3px 0 6px}
+.note{background:var(--paper);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}
+.note .muted{display:block;margin-top:2px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="controls" aria-label="Demonstrator controls">
+    <h1>Blockmate <small>prototype</small></h1>
+    <span>Viewing as <span class="seg" id="userSeg"></span></span>
+    <span>Marketplace language <span class="seg" id="langSeg">
+      <button aria-pressed="true" data-lang="en">English</button><button aria-pressed="false" data-lang="zh">中文</button>
+    </span></span>
+    <button class="reset" id="resetBtn">Reset demo</button>
+  </div>
+
+  <div class="phone">
+    <!-- BUILDING -->
+    <section class="screen dark" id="building">
+      <div class="bhead">
+        <div><h2 id="bname"></h2><p>Tap your unit to open it</p></div>
+        <span class="tag lamp" id="bwho"></span>
+      </div>
+      <div class="iso-wrap"><svg id="iso" viewBox="0 0 340 430" role="img" aria-label="Isometric drawing of the building"></svg></div>
+      <div class="bfoot" id="bfoot"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="screen" id="dash">
+      <div class="topbar"><h2>Unit 508</h2><button class="linkbtn" data-go="building">Building</button></div>
+      <div id="dashBody"></div>
+    </section>
+
+    <!-- LEDGER -->
+    <section class="screen" id="ledger">
+      <div class="topbar"><h2>Shared bills</h2><span class="sub">Unit 508</span></div>
+      <div id="ledgerBody"></div>
+    </section>
+
+    <!-- NOTICES -->
+    <section class="screen" id="notices">
+      <div class="topbar"><h2>Notices</h2><span class="sub">from the building manager</span></div>
+      <div id="noticeBody"></div>
+    </section>
+
+    <!-- MARKET -->
+    <section class="screen" id="market">
+      <div class="topbar"><h2 id="mkTitle">Second-hand</h2><span class="sub" id="mkSub"></span></div>
+      <div id="marketBody"></div>
+    </section>
+
+    <nav id="nav" aria-label="Main">
+      <button data-go="dash" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></svg>Home</button>
+      <button data-go="ledger"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z M8 9h8M8 13h8M8 17h5"/></svg>Bills</button>
+      <button data-go="notices"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Notices</button>
+      <button data-go="market"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1 11H5z M9 9V6a3 3 0 0 1 6 0v3"/></svg>Second-hand</button>
+    </nav>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Seed data — one building, one unit, fully local (no network)
+   ============================================================ */
+const SEED = () => ({
+  building: { name: 'Willow Court', floors: 12 },
+  unit: '508',
+  residents: [
+    { id: 'alex',     name: 'Alex',     in: '2026-07-01', out: null,         holder: true },
+    { id: 'mia',     name: 'Mia',     in: '2026-07-01', out: null },
+    { id: 'noah', name: 'Noah', in: '2026-07-01', out: '2026-08-20' },
+    { id: 'luca',   name: 'Luca',   in: '2026-08-15', out: null },
+  ],
+  bills: [
+    { id: 'b1', type: 'Electricity', start: '2026-07-01', end: '2026-08-31', amount: 246.80, payer: 'alex' },
+    { id: 'b2', type: 'Water',       start: '2026-07-01', end: '2026-07-31', amount: 63.20,  payer: 'mia' },
+    { id: 'b3', type: 'Internet',    start: '2026-08-01', end: '2026-08-31', amount: 89.00,  payer: 'mia' },
+  ],
+  lateBill: { id: 'b4', type: 'Gas', start: '2026-07-01', end: '2026-08-31', amount: 58.40, payer: 'alex', late: true, arrived: '2026-09-05' },
+  payments: [
+    { from: 'noah', to: 'alex', amount: 40, date: '2026-08-18', memo: 'bank transfer' },
+    { from: 'mia',     to: 'alex', amount: 20, date: '2026-08-02', memo: 'PayID' },
+    { from: 'luca',   to: 'mia', amount: 10, date: '2026-08-25', memo: 'cash' },
+  ],
+  notices: [
+    { title: 'Fire alarm test — Level 5 to 8', body: 'Alarms will sound for 2 minutes around 10:00. No evacuation needed.', where: 'Levels 5–8', date: '2026-09-10', kind: 'notice' },
+    { title: 'Rooftop BBQ for new residents', body: 'Free sausages and drinks. Bring your flatmates.', where: 'Level 12 rooftop', date: '2026-09-12', kind: 'event' },
+    { title: 'Lift B out of service', body: 'Repair technician booked for Thursday. Use Lift A meanwhile.', where: 'Lobby', date: '2026-09-08', kind: 'notice' },
+  ],
+  listings: [
+    { id: 'l1', category: 'DESK',     condition: 'USED',     availability: 'NOW',         price: 40,  seller: { id: 'x1', name: 'Chen', unit: '803', level: 8 }, note: { lang: 'zh', text: '桌腿有一点划痕，其他都很好，可以帮忙搬到电梯口。' }, state: 'AVAILABLE' },
+    { id: 'l2', category: 'FRIDGE',   condition: 'LIKE_NEW', availability: 'END_OF_TERM', price: 90,  seller: { id: 'noah', name: 'Noah', unit: '508', level: 5 }, note: { lang: 'en', text: 'Moving out end of term. Works perfectly, 90 L.' }, state: 'RESERVED' },
+    { id: 'l3', category: 'TEXTBOOK', condition: 'NEW',      availability: 'NOW',         price: 25,  seller: { id: 'x2', name: 'Priya', unit: '311', level: 3 }, note: null, state: 'AVAILABLE' },
+    { id: 'l4', category: 'BIKE',     condition: 'WORN',     availability: 'NOW',         price: 60,  seller: { id: 'alex', name: 'Alex', unit: '508', level: 5 }, note: { lang: 'en', text: 'Needs a new chain. Lock included.' }, state: 'AVAILABLE' },
+    { id: 'l5', category: 'LAMP',     condition: 'LIKE_NEW', availability: 'NOW',         price: 12,  seller: { id: 'x1', name: 'Chen', unit: '803', level: 8 }, note: null, state: 'SOLD' },
+  ],
+});
+
+/* Local dictionaries — enum values rendered per reader language. No translation service. */
+const DICT = {
+  en: {
+    category: { DESK: 'Desk', CHAIR: 'Office chair', FRIDGE: 'Bar fridge', TEXTBOOK: 'Textbook', LAMP: 'Desk lamp', BIKE: 'Bicycle' },
+    condition: { NEW: 'New', LIKE_NEW: 'Like new', USED: 'Used', WORN: 'Worn' },
+    availability: { NOW: 'Available now', END_OF_TERM: 'End of term' },
+    state: { AVAILABLE: 'Available', RESERVED: 'Reserved', SOLD: 'Sold' },
+    ui: { title: 'Second-hand', sub: 'in this building', level: 'Level', unit: 'Unit', noteIn: 'Note written in', reserve: 'Reserve', release: 'Release', sold: 'Mark sold', reopen: 'Reopen', yours: 'Your listing', langName: { zh: 'Chinese', en: 'English' } },
+  },
+  zh: {
+    category: { DESK: '书桌', CHAIR: '办公椅', FRIDGE: '小冰箱', TEXTBOOK: '教材', LAMP: '台灯', BIKE: '自行车' },
+    condition: { NEW: '全新', LIKE_NEW: '九成新', USED: '二手', WORN: '有磨损' },
+    availability: { NOW: '现在可取', END_OF_TERM: '学期末' },
+    state: { AVAILABLE: '在售', RESERVED: '已预定', SOLD: '已售出' },
+    ui: { title: '二手市场', sub: '本楼内', level: '层', unit: '单元', noteIn: '备注原文为', reserve: '预定', release: '取消预定', sold: '标记已售', reopen: '重新上架', yours: '你的物品', langName: { zh: '中文', en: '英文' } },
+  },
+};
+
+/* ============================================================
+   Billing engine (mirrors the Java design: day-based pro-rata,
+   append-only ledger, net reconciliation, greedy simplification)
+   ============================================================ */
+const DAY = 86400000;
+const d = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const fmt = ms => new Date(ms).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const money = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toFixed(2);
+const cents = n => Math.round(n * 100) / 100;
+
+function present(res, day) { return d(res.in) <= day && (res.out === null || day <= d(res.out)); }
+
+/* Pro-rata: slice the billing period into intervals by occupancy, charge per day. */
+function proRata(bill, residents) {
+  const start = d(bill.start), end = d(bill.end);
+  const totalDays = (end - start) / DAY + 1;
+  const perDay = bill.amount / totalDays;
+  const shares = {}; residents.forEach(r => shares[r.id] = 0);
+  let vacant = 0; const intervals = []; let cur = null;
+  for (let day = start; day <= end; day += DAY) {
+    const here = residents.filter(r => present(r, day)).map(r => r.id);
+    const key = here.join(',');
+    if (!cur || cur.key !== key) { cur = { key, from: day, to: day, days: 0, who: here }; intervals.push(cur); }
+    cur.to = day; cur.days++;
+    if (here.length) here.forEach(id => shares[id] += perDay / here.length); else vacant += perDay;
+  }
+  shares[bill.payer] += vacant; // nobody lived there → account holder absorbs it
+  return { shares, intervals, perDay, totalDays, vacant };
+}
+
+/* Ledger: append-only. Charges and payments are entries; nothing is ever edited. */
+function buildLedger(state) {
+  const entries = [];
+  state.bills.forEach(b => {
+    const { shares } = proRata(b, state.residents);
+    state.residents.forEach(r => {
+      if (r.id !== b.payer && shares[r.id] > 0.004)
+        entries.push({ type: b.late ? 'ADJUSTMENT' : 'CHARGE', from: r.id, to: b.payer, amount: cents(shares[r.id]), ref: b.type });
+    });
+  });
+  state.payments.forEach(p => entries.push({ type: 'PAYMENT', from: p.from, to: p.to, amount: p.amount, ref: p.memo }));
+  return entries;
+}
+
+/* Net reconciliation: pairwise net position, then per-person net balance. */
+function reconcile(entries, residents) {
+  const pair = {};
+  // a charge means `from` owes `to`; a payment from → to reduces that debt
+  entries.forEach(e => { const k = e.from + '>' + e.to; pair[k] = (pair[k] || 0) + (e.type === 'PAYMENT' ? -e.amount : e.amount); });
+  const edges = [];
+  const ids = residents.map(r => r.id);
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const a = ids[i], b = ids[j];
+    const net = cents((pair[a + '>' + b] || 0) - (pair[b + '>' + a] || 0));
+    if (net > 0.004) edges.push({ from: a, to: b, amount: net });
+    else if (net < -0.004) edges.push({ from: b, to: a, amount: -net });
+  }
+  const balance = {}; ids.forEach(id => balance[id] = 0);
+  edges.forEach(e => { balance[e.to] += e.amount; balance[e.from] -= e.amount; });
+  ids.forEach(id => balance[id] = cents(balance[id]));
+  return { edges, balance };
+}
+
+/* Greedy simplification: creditors and debtors in priority queues, always match the two largest. */
+function simplify(balance) {
+  const creditors = Object.entries(balance).filter(([, v]) => v > 0.004).map(([id, v]) => ({ id, v }));
+  const debtors = Object.entries(balance).filter(([, v]) => v < -0.004).map(([id, v]) => ({ id, v: -v }));
+  const byAmount = (a, b) => b.v - a.v; // PriorityQueue with reversed comparator
+  const out = [];
+  while (creditors.length && debtors.length) {
+    creditors.sort(byAmount); debtors.sort(byAmount);
+    const c = creditors[0], dd = debtors[0];
+    const amt = cents(Math.min(c.v, dd.v));
+    out.push({ from: dd.id, to: c.id, amount: amt });
+    c.v = cents(c.v - amt); dd.v = cents(dd.v - amt);
+    if (c.v < 0.005) creditors.shift();
+    if (dd.v < 0.005) debtors.shift();
+  }
+  return out;
+}
+
+/* Listing state machine with a custom exception for illegal transitions. */
+const TRANSITIONS = { AVAILABLE: ['RESERVED'], RESERVED: ['AVAILABLE', 'SOLD'], SOLD: [] };
+class InvalidStateTransition extends Error { constructor(a, b) { super(`InvalidStateTransition: ${a} → ${b} is not allowed`); } }
+function transition(listing, to) {
+  if (!TRANSITIONS[listing.state].includes(to)) throw new InvalidStateTransition(listing.state, to);
+  listing.state = to;
+}
+
+/* ============================================================
+   App state + rendering
+   ============================================================ */
+let S, user = 'alex', lang = 'en', simplified = false;
+const $ = s => document.querySelector(s);
+const name = id => (S.residents.find(r => r.id === id) || {}).name || id;
+const you = id => id === user ? 'You' : name(id);
+
+function reset() { S = SEED(); simplified = false; renderAll(); }
+
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', 2600);
+}
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  document.querySelectorAll('nav button').forEach(b => b.dataset.go === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('#nav').style.display = id === 'building' ? 'none' : 'flex';
+  if (id === 'building') { $('#iso').style.transform = ''; }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+
+/* ---------- Isometric building (self-written projection + painter's sort) ---------- */
+const ISO = { s: 22, cos: Math.cos(Math.PI / 6), sin: Math.sin(Math.PI / 6) };
+const iso = (x, y, z) => [(x - y) * ISO.cos * ISO.s, (x + y) * ISO.sin * ISO.s - z * ISO.s];
+function renderBuilding() {
+  const W = 6, D = 4, F = S.building.floors, fh = 1.15, H = F * fh;
+  const ox = 165, oy = 385;
+  const P = (x, y, z) => { const [a, b] = iso(x, y, z); return (a + ox).toFixed(1) + ',' + (b + oy).toFixed(1); };
+  const poly = (pts, fill, extra = '') => `<polygon points="${pts.map(p => P(...p)).join(' ')}" fill="${fill}" ${extra}/>`;
+  const items = []; // {depth, svg}
+  // ground plate
+  items.push({ depth: -99, svg: poly([[-1.5, -1.5, 0], [W + 1.5, -1.5, 0], [W + 1.5, D + 1.5, 0], [-1.5, D + 1.5, 0]], '#101A2E') });
+  items.push({ depth: -98, svg: poly([[-0.4, -0.4, 0], [W + 0.4, -0.4, 0], [W + 0.4, D + 0.4, 0], [-0.4, D + 0.4, 0]], '#33425C') });
+  // faces
+  items.push({ depth: 0, svg: poly([[0, D, 0], [W, D, 0], [W, D, H], [0, D, H]], '#8F98A4') });
+  items.push({ depth: 0, svg: poly([[W, 0, 0], [W, D, 0], [W, D, H], [W, 0, H]], '#717B88') });
+  items.push({ depth: 1, svg: poly([[0, 0, H], [W, 0, H], [W, D, H], [0, D, H]], '#B4BCC6') });
+  // door
+  items.push({ depth: .5, svg: poly([[2.4, D, 0], [3.6, D, 0], [3.6, D, .9], [2.4, D, .9]], '#2A3448') });
+  const myUnit = +S.unit, myLevel = Math.floor(myUnit / 100), myIdx = myUnit % 100;
+  let myCenter = null;
+  for (let f = 1; f < F; f++) {          // floor 0 = lobby (no windows)
+    const z0 = f * fh + .3, z1 = f * fh + .85, level = f;
+    for (let i = 0; i < W; i++) {          // left face windows, units x01–x06
+      const unit = level * 100 + i + 1;
+      items.push(win([[i + .18, D, z0], [i + .82, D, z0], [i + .82, D, z1], [i + .18, D, z1]], unit, f * 7 + i * 13));
+    }
+    for (let j = 0; j < D; j++) {          // right face windows, units x07–x10
+      const unit = level * 100 + 7 + j;
+      items.push(win([[W, j + .18, z0], [W, j + .82, z0], [W, j + .82, z1], [W, j + .18, z1]], unit, f * 11 + j * 5));
+    }
+  }
+  function win(pts, unit, seed) {
+    const mine = unit === myUnit;
+    const lit = mine ? '#F4C34A' : (seed % 5 === 0 ? '#8E7B4C' : '#243553');
+    if (mine) { const [a, b] = iso(...pts[0]); const [c, e] = iso(...pts[2]); myCenter = [(a + c) / 2 + ox, (b + e) / 2 + oy]; }
+    return { depth: .6, svg: poly(pts, lit, `class="win${mine ? ' glow' : ''}" data-unit="${unit}" ${mine ? 'filter="url(#g)"' : ''}`) };
+  }
+  items.sort((a, b) => a.depth - b.depth); // painter's algorithm: back to front
+  const svg = $('#iso');
+  svg.innerHTML = `<defs><filter id="g" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` + items.map(i => i.svg).join('');
+  svg.dataset.cx = myCenter[0]; svg.dataset.cy = myCenter[1];
+  svg.onclick = e => {
+    const w = e.target.closest('.win'); if (!w) return;
+    const unit = +w.dataset.unit;
+    if (unit !== myUnit) { toast(`Unit ${unit} — not your unit. Only residents of ${S.unit} can open its ledger.`); return; }
+    svg.style.transformOrigin = `${(myCenter[0] / 340 * 100).toFixed(1)}% ${(myCenter[1] / 430 * 100).toFixed(1)}%`;
+    svg.style.transform = 'scale(3.6)';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => go('dash'), reduce ? 0 : 650);
+  };
+  $('#bname').textContent = S.building.name;
+  $('#bwho').textContent = `${name(user)} · Unit ${S.unit}`;
+  $('#bfoot').innerHTML = `Your unit is <b>lit</b> on Level ${myLevel}. ${S.building.floors} levels, 10 units per level. Drawn on a 2D canvas with our own isometric projection, inverse hit-testing and depth sort.`;
+}
+
+/* ---------- Dashboard ---------- */
+function renderDash() {
+  const entries = buildLedger(S); const { balance } = reconcile(entries, S.residents);
+  const b = balance[user] || 0;
+  const unread = S.notices.length;
+  const nearby = S.listings.filter(l => l.state === 'AVAILABLE' && l.seller.level === 5 && l.seller.id !== user).length;
+  const me = S.residents.find(r => r.id === user);
+  $('#dashBody').innerHTML = `
+    <div class="card">
+      <div class="row"><h3>${me.name}</h3><span class="muted">${me.holder ? 'account holder' : 'resident'} · since ${fmt(d(me.in))}${me.out ? ' · left ' + fmt(d(me.out)) : ''}</span></div>
+      <div class="row" style="margin-top:6px"><span class="muted">${b >= 0 ? 'Flatmates owe you' : 'You owe flatmates'}</span><span class="money ${b >= 0 ? 'owed' : 'owes'}" style="font-size:22px">${money(Math.abs(b))}</span></div>
+      <div class="stack"><button class="btn" data-go="ledger">Open shared bills</button></div>
+    </div>
+    <div class="card"><div class="row"><h3>Notices</h3><span class="tag lamp">${unread} new</span></div>
+      <div class="muted">${S.notices[0].title}</div><div class="stack"><button class="btn quiet" data-go="notices">Read all</button></div></div>
+    <div class="card"><div class="row"><h3>Second-hand on your level</h3><span class="tag">${nearby} nearby</span></div>
+      <div class="muted">Listings carry a floor and unit — the seller is a lift ride away.</div><div class="stack"><button class="btn quiet" data-go="market">Browse</button></div></div>`;
+}
+
+/* ---------- Ledger ---------- */
+function renderLedger() {
+  const entries = buildLedger(S);
+  const { edges, balance } = reconcile(entries, S.residents);
+  const transfers = simplify(balance);
+  const hasLate = S.bills.some(b => b.late);
+
+  const residents = `<div class="card"><h3>Who lived here</h3><ul class="plain">${S.residents.map(r =>
+    `<li class="row"><span>${you(r.id)} ${r.holder ? '<span class="tag">pays the bills</span>' : ''}</span><span class="muted">${fmt(d(r.in))} – ${r.out ? fmt(d(r.out)) : 'now'}</span></li>`).join('')}</ul></div>`;
+
+  const bills = `<div class="card"><h3>Bills</h3>${S.bills.map(b => {
+    const p = proRata(b, S.residents);
+    return `<div style="padding:8px 0;border-bottom:1px solid var(--mist)">
+      <div class="row"><span><b>${b.type}</b> ${b.late ? '<span class="tag rust">arrived late ' + fmt(d(b.arrived)) + '</span>' : ''}</span><span class="money">${money(b.amount)}</span></div>
+      <div class="muted">${fmt(d(b.start))} – ${fmt(d(b.end))} · ${p.totalDays} days · paid by ${you(b.payer)}</div>
+      <details><summary>How it was split</summary>
+        <table><tr><th>Interval</th><th>Days</th><th>Present</th><th class="r">Each</th></tr>
+        ${p.intervals.map(iv => `<tr><td>${fmt(iv.from)}–${fmt(iv.to)}</td><td>${iv.days}</td><td>${iv.who.length ? iv.who.map(name).join(', ') : 'vacant'}</td><td class="r">${iv.who.length ? money(p.perDay / iv.who.length * iv.days) : money(p.perDay * iv.days)}</td></tr>`).join('')}
+        </table>
+        <table><tr><th>Share</th><th class="r">Amount</th></tr>
+        ${S.residents.filter(r => p.shares[r.id] > 0.004).map(r => `<tr><td>${you(r.id)}</td><td class="r">${money(p.shares[r.id])}</td></tr>`).join('')}</table>
+        <div class="muted" style="margin-top:4px">${money(b.amount)} ÷ ${p.totalDays} days = ${money(p.perDay)} per day, divided among whoever lived there that day.</div>
+      </details></div>`;
+  }).join('')}
+    <div class="stack"><button class="btn warn" id="lateBtn" ${hasLate ? 'disabled' : ''}>${hasLate ? 'Late gas bill added' : 'Simulate: gas bill arrives 5 Sep'}</button></div>
+    ${hasLate ? '<div class="muted" style="margin-top:8px">The gas bill covers July–August but arrived after Noah moved out. His share was added as <b>adjustment entries</b> appended to the ledger — the $40 he already transferred is untouched.</div>' : '<div class="muted" style="margin-top:8px">Utility bills arrive weeks after the period they cover, sometimes after someone has left.</div>'}
+  </div>`;
+
+  const ledgerLines = `<div class="card"><h3>Ledger <span class="tag">append-only</span></h3>
+    <details><summary>${entries.length} entries</summary><table>
+    ${entries.map(e => `<tr><td><span class="tag ${e.type === 'PAYMENT' ? 'teal' : e.type === 'ADJUSTMENT' ? 'rust' : ''}">${e.type.toLowerCase()}</span></td><td>${you(e.from)} → ${you(e.to)}</td><td class="muted">${e.ref}</td><td class="r money">${money(e.amount)}</td></tr>`).join('')}
+    </table></details></div>`;
+
+  const balances = `<div class="card"><h3>Net balances</h3><ul class="plain">${S.residents.map(r => {
+    const v = balance[r.id];
+    return `<li class="row"><span>${you(r.id)}${r.out ? ' <span class="muted">(moved out)</span>' : ''}</span><span class="money ${v >= 0 ? 'owed' : 'owes'}">${v >= 0 ? 'is owed ' : 'owes '}${money(Math.abs(v))}</span></li>`;
+  }).join('')}</ul></div>`;
+
+  const settle = `<div class="card">
+    <div class="row"><h3>${simplified ? 'Settle up' : 'Who owes whom'}</h3>
+      <span class="count">${simplified ? transfers.length : edges.length}<small>${simplified ? 'transfers needed' : 'debts between pairs'}</small></span></div>
+    ${(simplified ? transfers : edges).map(t => `<div class="transfer"><span>${you(t.from)}</span><span class="arrow">pays</span><span>${you(t.to)}</span><span class="money" style="margin-left:auto">${money(t.amount)}</span></div>`).join('')}
+    <div class="stack">
+      <button class="btn" id="simplifyBtn">${simplified ? 'Show pairwise debts' : 'Simplify'}</button>
+    </div>
+    <div class="muted" style="margin-top:8px">${simplified
+      ? `Greedy: creditors and debtors sit in two priority queues; the largest creditor is settled against the largest debtor until both queues are empty. ${S.residents.length} people → at most ${S.residents.length - 1} transfers.`
+      : `${entries.length} ledger lines net down to ${edges.length} pairwise debts. Simplifying removes the chains — nobody pays someone who then pays someone else.`}</div>
+  </div>`;
+
+  $('#ledgerBody').innerHTML = settle + balances + bills + ledgerLines + residents;
+  $('#simplifyBtn').onclick = () => { simplified = !simplified; renderLedger(); };
+  const lb = $('#lateBtn'); if (lb && !hasLate) lb.onclick = () => { S.bills.push({ ...S.lateBill }); renderLedger(); renderDash(); toast('Gas bill added. Historic shares recalculated via adjustment entries.'); };
+}
+
+/* ---------- Notices ---------- */
+function renderNotices() {
+  $('#noticeBody').innerHTML = S.notices.map(n => `<div class="card">
+    <div class="row"><h3>${n.title}</h3><span class="tag ${n.kind === 'event' ? 'lamp' : ''}">${n.kind}</span></div>
+    <div>${n.body}</div>
+    <div class="muted" style="margin-top:6px">${n.where} · ${fmt(d(n.date))}</div></div>`).join('') +
+    `<div class="muted">Posted by the building manager. Every notice is tied to a place in the building.</div>`;
+}
+
+/* ---------- Marketplace (bilingual via local dictionary) ---------- */
+function renderMarket() {
+  const T = DICT[lang];
+  $('#mkTitle').textContent = T.ui.title; $('#mkSub').textContent = T.ui.sub;
+  $('#marketBody').innerHTML = `<div class="card">` + S.listings.map(l => {
+    const mine = l.seller.id === user;
+    let actions = '';
+    if (mine) {
+      if (l.state === 'AVAILABLE') actions = `<button class="btn quiet" data-act="RESERVED" data-id="${l.id}">${T.state.RESERVED}</button>`;
+      if (l.state === 'RESERVED') actions = `<button class="btn" data-act="SOLD" data-id="${l.id}">${T.ui.sold}</button> <button class="btn quiet" data-act="AVAILABLE" data-id="${l.id}">${T.ui.release}</button>`;
+      if (l.state === 'SOLD') actions = `<button class="btn quiet" data-act="AVAILABLE" data-id="${l.id}">${T.ui.reopen}</button>`;
+    } else if (l.state === 'AVAILABLE') actions = `<button class="btn" data-act="RESERVED" data-id="${l.id}">${T.ui.reserve}</button>`;
+    const noteHtml = l.note ? `<div class="note">${l.note.text}${l.note.lang !== lang ? `<span class="muted">${T.ui.noteIn} ${T.ui.langName[l.note.lang]} — free text is not translated</span>` : ''}</div>` : '';
+    return `<div class="listing">
+      <div class="row"><span class="t">${T.category[l.category]}</span><span class="money">$${l.price}</span></div>
+      <div class="fields">${T.condition[l.condition]} · ${T.availability[l.availability]} · <span class="tag ${l.state === 'SOLD' ? 'rust' : l.state === 'RESERVED' ? 'lamp' : 'teal'}">${T.state[l.state]}</span></div>
+      <div class="muted">${mine ? T.ui.yours : l.seller.name} · ${T.ui.level} ${l.seller.level}, ${T.ui.unit} ${l.seller.unit}</div>
+      ${noteHtml}
+      <div class="stack" style="margin-top:6px">${actions}</div></div>`;
+  }).join('') + `</div><div class="muted">Category, condition, availability and status are enums rendered through a local dictionary — the same listing reads in either language with no network. Only the optional free-text note stays in the language it was written in.</div>`;
+  $('#marketBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const l = S.listings.find(x => x.id === b.dataset.id);
+    try { transition(l, b.dataset.act); toast(`${DICT[lang].category[l.category]}: ${DICT[lang].state[l.state]}`); }
+    catch (e) { toast(e.message, true); }
+    renderMarket();
+  });
+}
+
+/* ---------- Controls ---------- */
+function renderControls() {
+  $('#userSeg').innerHTML = S.residents.map(r => `<button aria-pressed="${r.id === user}" data-user="${r.id}">${r.name}</button>`).join('');
+  $('#userSeg').querySelectorAll('button').forEach(b => b.onclick = () => { user = b.dataset.user; renderAll(); toast(`Now viewing as ${name(user)} — same device, same local ledger.`); });
+  $('#langSeg').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.lang === lang); b.onclick = () => { lang = b.dataset.lang; renderControls(); renderMarket(); }; });
+}
+$('#resetBtn').onclick = () => { user = 'alex'; reset(); go('building'); toast('Demo reset.'); };
+
+function renderAll() { renderControls(); renderBuilding(); renderDash(); renderLedger(); renderNotices(); renderMarket(); }
+reset(); go('building');
+</script>
+</body>
+</html>

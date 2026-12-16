@@ -1,0 +1,208 @@
+<resources>
+    <string name="app_name">Blockmate</string>
+
+    <!-- Toolbar -->
+    <string name="viewing_as">Viewing as</string>
+    <!-- The toggle shows the language it switches TO. -->
+    <string name="language_toggle">中文</string>
+
+    <!-- Screens / bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_bills">Bills</string>
+    <string name="nav_rent">Rent</string>
+    <string name="nav_notices">Notices</string>
+    <string name="nav_market">Market</string>
+    <string name="screen_settle">Settle up</string>
+    <string name="placeholder_body">%1$s is being built by %2$s.</string>
+
+    <!-- Building -->
+    <string name="building_who">%1$s · Unit %2$s</string>
+    <string name="building_hint">Your unit glows on level %1$d. Tap any lit window to see who lives there.</string>
+    <string name="building_hint_landlord">You manage every unit. Tap one to see its number.</string>
+    <string name="building_enter">Open my home</string>
+    <string name="building_enter_landlord">Open rent</string>
+    <string name="building_unit">Unit %1$s</string>
+    <string name="building_not_your_unit">Unit %1$s is not your unit. Only its residents can open it.</string>
+    <string name="building_description">Isometric drawing of the building. Your unit is lit.</string>
+
+    <!-- Home -->
+    <string name="home_since">Unit %1$s · living here since %2$s</string>
+    <string name="home_moved_out">Unit %1$s · moved out %2$s</string>
+    <string name="home_rent_title">Rent</string>
+    <string name="home_notices_title">Notices</string>
+    <string name="home_notices_value">%1$d unread</string>
+    <string name="home_market_value">%1$d available</string>
+    <string name="menu_demo_tools">Demo tools</string>
+    <string name="demo_add_late_gas">Add late gas bill</string>
+    <string name="demo_reset">Reset demo data</string>
+    <string name="demo_reset_done">Demo data reset</string>
+
+    <!-- Market -->
+    <string name="market_seller">%1$s · Unit %2$s</string>
+    <string name="market_same_floor">Your floor</string>
+    <string name="market_written_in">Written in %1$s</string>
+    <string name="market_empty">No listings yet.</string>
+    <string name="lang_name_en">English</string>
+    <string name="lang_name_zh">Chinese</string>
+    <string name="listing_reserve">Reserve</string>
+    <string name="listing_release">Release</string>
+    <string name="listing_mark_sold">Mark sold</string>
+    <string name="listing_reserved_by">Reserved by %1$s</string>
+    <string name="listing_now">Listing is now %1$s</string>
+    <string name="listing_transition_error">Can\'t change this listing from %1$s to %2$s.</string>
+
+    <!-- Enum values: <prefix>_<ENUM_NAME>, looked up by ui.EnumLabels -->
+    <string name="category_DESK">Desk</string>
+    <string name="category_CHAIR">Chair</string>
+    <string name="category_FRIDGE">Fridge</string>
+    <string name="category_TEXTBOOK">Textbook</string>
+    <string name="category_LAMP">Lamp</string>
+    <string name="category_BIKE">Bike</string>
+    <string name="category_OTHER">Other</string>
+    <string name="condition_NEW">New</string>
+    <string name="condition_LIKE_NEW">Like new</string>
+    <string name="condition_USED">Used</string>
+    <string name="condition_WORN">Worn</string>
+    <string name="availability_NOW">Available now</string>
+    <string name="availability_END_OF_TERM">End of term</string>
+    <string name="status_AVAILABLE">Available</string>
+    <string name="status_RESERVED">Reserved</string>
+    <string name="status_SOLD">Sold</string>
+    <!-- Bills -->
+    <string name="bills_empty">No bills in this unit yet.</string>
+    <string name="bills_no_unit">Only residents can view unit bills.</string>
+    <string name="bills_add">Add bill</string>
+    <string name="bills_paid_by">Paid by %1$s</string>
+    <string name="bills_unknown">Unknown resident</string>
+    <string name="bills_period_range">%1$s – %2$s</string>
+    <string name="bills_reversed">REVERSED</string>
+    <string name="bills_missing">Bill no longer exists</string>
+    <string name="bills_detail_subtitle">%1$s · %2$s</string>
+    <string name="bills_breakdown_title">Daily split breakdown</string>
+    <string name="bills_column_period">Period</string>
+    <string name="bills_column_days">Days</string>
+    <string name="bills_column_people">Shared by</string>
+    <string name="bills_column_shares">Amounts</string>
+    <string name="bills_final_shares_title">Final shares</string>
+    <string name="bills_ledger_title">Ledger entries</string>
+    <string name="bills_no_ledger">No ledger entries for this bill.</string>
+    <string name="bills_short_amount">%1$s %2$s</string>
+    <string name="bills_ledger_line">%1$s · %2$s → %3$s · %4$s</string>
+    <string name="bills_detail_error">Split breakdown unavailable for this bill.</string>
+    <string name="bills_category_label">Category</string>
+    <string name="bills_amount_label">Amount in dollars (e.g. 12.30)</string>
+    <string name="bills_start_label">Start date / expense date</string>
+    <string name="bills_end_label">End date (inclusive)</string>
+    <string name="bills_payer_label">Who paid?</string>
+    <string name="bills_participants_label">Who shared this expense?</string>
+    <string name="bills_save">Save bill</string>
+    <string name="bills_error_amount">Enter a positive amount with up to two decimal places.</string>
+    <string name="bills_error_participants">Choose at least one participant.</string>
+    <string name="bills_error_date_order">End date must not be before start date.</string>
+    <string name="bills_error_period_length">A billing period can be at most 92 days.</string>
+    <string name="bills_error_generic">Could not save the bill. Please check the dates, payer and occupants.</string>
+    <string name="bill_category_ELECTRICITY">Electricity</string>
+    <string name="bill_category_WATER">Water</string>
+    <string name="bill_category_GAS">Gas</string>
+    <string name="bill_category_INTERNET">Internet</string>
+    <string name="bill_category_GROCERIES">Groceries</string>
+    <string name="bill_category_DINING">Dining</string>
+    <string name="bill_category_OTHER">Other expense</string>
+    <string name="bills_entry_CHARGE">Charge</string>
+    <string name="bills_entry_ADJUSTMENT">Adjustment</string>
+    <string name="bills_entry_REVERSAL">Reversal</string>
+    <string name="bills_entry_WAIVER">Waiver</string>
+    <string name="bills_entry_PAYMENT">Payment</string>
+    <!-- Settle -->
+    <string name="settle_no_unit">Only residents can see roommate settlements.</string>
+    <string name="settle_balances_title">Net balances</string>
+    <string name="settle_moved_out"> (moved out)</string>
+    <string name="settle_positive">+%1$s</string>
+    <string name="settle_view_pairwise">Who owes whom</string>
+    <string name="settle_view_simplified">Settle up</string>
+    <string name="settle_pair_count">%1$d outstanding pairs</string>
+    <string name="settle_waiting_for_simplifier">Simplified transfers will appear after the debt simplifier is connected.</string>
+    <string name="settle_no_debts">Everyone is settled.</string>
+    <string name="settle_debt_line">%1$s → %2$s · %3$s</string>
+    <string name="settle_paid">I\'ve paid</string>
+    <string name="settle_already_pending">Waiting for confirmation</string>
+    <string name="settle_payment_pending">Payment recorded. Waiting for the receiver to confirm.</string>
+    <string name="settle_pending_title">Waiting for you to confirm</string>
+    <string name="settle_no_pending">No payments need your confirmation.</string>
+    <string name="settle_received_line">%1$s sent you %2$s</string>
+    <string name="settle_confirm">Confirm</string>
+    <string name="settle_reject">Reject</string>
+    <string name="settle_confirmed">Payment confirmed</string>
+    <string name="settle_rejected">Payment rejected</string>
+    <string name="settle_unknown_person">Unknown resident</string>
+    <string name="settle_error">Could not update this payment.</string>
+    <!-- Demo -->
+    <string name="demo_gas_added">Late gas bill added</string>
+    <string name="demo_gas_already_added">This late gas bill was already added</string>
+    <string name="demo_gas_error">Could not add the late gas bill</string>
+    <!-- Rent -->
+    <string name="rent_no_lease">No lease available</string>
+    <string name="rent_paid_to">Paid through %1$s</string>
+    <string name="rent_next_due">Next due: %1$s</string>
+    <string name="rent_arrears">Owing %1$s · %2$d days overdue</string>
+    <string name="rent_pending">%1$s waiting for landlord confirmation</string>
+    <string name="rent_credit">Credit: %1$s</string>
+    <string name="rent_log">Log a rent payment</string>
+    <string name="rent_amount">Amount in dollars</string>
+    <string name="rent_date">Payment date (YYYY-MM-DD)</string>
+    <string name="rent_reference">Transfer reference</string>
+    <string name="rent_save">Save</string>
+    <string name="rent_cancel">Cancel</string>
+    <string name="rent_error">Enter a positive amount with up to two decimal places and a valid payment date no later than today.</string>
+    <string name="rent_action_error">This payment is unavailable for the current identity.</string>
+    <string name="rent_history">Payment history</string>
+    <string name="rent_no_payments">No payments recorded</string>
+    <string name="rent_payment_row">%1$s · %2$s · %3$s</string>
+    <string name="rent_confirm">Confirm</string>
+    <string name="rent_reject">Reject</string>
+    <string name="rent_state_IN_ARREARS">In arrears</string>
+    <string name="rent_state_DUE_TODAY">Due today</string>
+    <string name="rent_state_DUE_SOON">Due within three days</string>
+    <string name="rent_state_UP_TO_DATE">Up to date</string>
+    <string name="rent_state_PAID_OFF">Lease fully paid</string>
+    <string name="rent_payment_PENDING">Pending</string>
+    <string name="rent_payment_CONFIRMED">Confirmed</string>
+    <string name="rent_payment_REJECTED">Rejected</string>
+    <!-- Notices -->
+    <string name="notices_empty">No building notices</string>
+    <string name="notices_close">Close</string>
+    <string name="notices_unread">Unread · %1$s</string>
+    <string name="kind_NOTICE">Notice</string>
+    <string name="kind_EVENT">Event</string>
+    <!-- Debt simplification -->
+    <string name="settle_simplified_count">Only %1$d transfers needed</string>
+    <string name="rent_confirm_payment">Confirm rent payment %1$d</string>
+    <string name="rent_reject_payment">Reject rent payment %1$d</string>
+    <!-- Settle navigation (integration fix) -->
+    <string name="settle_back_home">Back to Home</string>
+    <!-- UX backlog: navigation, residents, listing photos, bill share bar -->
+    <string name="nav_back">Back</string>
+    <string name="residents_title">Unit %1$s · level %2$d</string>
+    <string name="residents_you">You</string>
+    <string name="residents_avatar">Avatar of %1$s</string>
+    <string name="listing_photo">Photo of %1$s</string>
+    <string name="bills_share_bar_line">%1$s · %2$s · %3$d%%</string>
+    <!-- Home living room scene -->
+    <string name="scene_you_owe">You owe %1$s %2$s</string>
+    <string name="scene_owes_you">%1$s owes you %2$s</string>
+    <string name="scene_owes">Owes %1$s %2$s</string>
+    <string name="scene_gets">Gets %1$s</string>
+    <string name="scene_settled">All settled</string>
+    <string name="scene_more">+%1$d more</string>
+    <string name="scene_you">You</string>
+    <string name="scene_moved_out">moved out</string>
+    <string name="scene_label">%1$s · %2$s</string>
+    <string name="scene_dots_flat">● ○  Our flat</string>
+    <string name="scene_dots_board">○ ●  Building board</string>
+    <string name="scene_next">Next:</string>
+    <string name="scene_next_event">Next event</string>
+    <string name="scene_no_event">No upcoming events</string>
+    <string name="scene_settle_link">Settle up</string>
+    <string name="scene_card_market">My floor</string>
+    <string name="scene_description">Living room. %1$s</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palette from docs/reference/web_prototype.html. One accent colour: teal. -->
+    <color name="navy">#FF16233B</color>
+    <color name="paper">#FFF6F5F0</color>
+    <color name="ink">#FF1E2530</color>
+    <color name="mist">#FFE4E6EA</color>
+    <color name="slate">#FF6B7482</color>
+    <color name="lamp">#FFF4C34A</color>
+    <color name="teal">#FF2A8C7C</color>
+    <color name="rust">#FFC3553A</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="ic_launcher_background">#FF16233B</color>
+</resources>

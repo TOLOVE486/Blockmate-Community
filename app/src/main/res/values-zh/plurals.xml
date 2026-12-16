@@ -1,0 +1,5 @@
+<resources>
+    <plurals name="market_floors_away">
+        <item quantity="other">相隔 %1$d 层</item>
+    </plurals>
+</resources>
